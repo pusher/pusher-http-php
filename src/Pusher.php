@@ -1084,6 +1084,8 @@ class Pusher implements LoggerAwareInterface, PusherInterface
         if ($has_encrypted_channel) {
             if (PusherCrypto::has_mixed_channels($channels)) {
                 throw new PusherException('You cannot trigger to encrypted and non-encrypted channels at the same time');
+            } elseif (is_null($this->crypto)) {
+                throw new PusherException('You must specify an encryption master key to trigger an event on an encrypted channel');
             } else {
                 try {
                     $data_encoded = $this->crypto->encrypt_payload(
