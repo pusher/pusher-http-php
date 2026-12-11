@@ -104,4 +104,22 @@ class TriggerUnitTest extends TestCase
 
         $this->pusher->trigger('test_channel', $this->eventName, $this->localData, ['socket_id' => '']);
     }
+
+    public function testEncryptedChannelWithoutMasterKeyThrowsPusherException(): void
+    {
+        $this->expectException(PusherException::class);
+        $this->expectExceptionMessage('You must specify an encryption master key');
+
+        $this->pusher->trigger('private-encrypted-channel', $this->eventName, $this->localData);
+    }
+
+    public function testEncryptedChannelWithoutMasterKeyThrowsPusherExceptionInBatch(): void
+    {
+        $this->expectException(PusherException::class);
+        $this->expectExceptionMessage('You must specify an encryption master key');
+
+        $this->pusher->triggerBatch([
+            ['channel' => 'private-encrypted-channel', 'name' => $this->eventName, 'data' => $this->localData],
+        ]);
+    }
 }
