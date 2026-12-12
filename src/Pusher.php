@@ -265,7 +265,16 @@ class Pusher implements LoggerAwareInterface, PusherInterface
      */
     private function channels_url_prefix(): string
     {
-        return $this->settings['scheme'] . '://' . $this->settings['host'] . ':' . $this->settings['port'] . $this->settings['path'];
+        // The prefix is used as Guzzle's base_uri and request paths are
+        // relative, so the base path must end with a slash: without one,
+        // RFC 3986 resolution replaces the last path segment and a
+        // configured 'path' such as '/pusher' is silently dropped.
+        $path = '/' . trim((string) $this->settings['path'], '/');
+        if ($path !== '/') {
+            $path .= '/';
+        }
+
+        return $this->settings['scheme'] . '://' . $this->settings['host'] . ':' . $this->settings['port'] . $path;
     }
 
     /**
