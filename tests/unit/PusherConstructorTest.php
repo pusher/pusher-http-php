@@ -18,7 +18,7 @@ class PusherConstructorTest extends TestCase
         self::assertEquals('443', $settings['port']);
     }
 
-    public function testUseTLSOptionWillBeOverwrittenByHostAndPortOptionsSetHostAndPort(): void
+    public function testUseTLSOptionWithCustomPortKeepsPortAndUsesHttps(): void
     {
         $options = [
             'useTLS' => true,
@@ -28,9 +28,43 @@ class PusherConstructorTest extends TestCase
         $pusher = new Pusher('app_key', 'app_secret', 'app_id', $options);
 
         $settings = $pusher->getSettings();
-        self::assertEquals('http', $settings['scheme']);
+        self::assertEquals('https', $settings['scheme']);
         self::assertEquals($options['host'], $settings['host']);
         self::assertEquals($options['port'], $settings['port']);
+    }
+
+    public function testHttpsSchemeWithoutPortDefaultsTo443(): void
+    {
+        $pusher = new Pusher('app_key', 'app_secret', 'app_id', ['scheme' => 'https']);
+
+        $settings = $pusher->getSettings();
+        self::assertEquals('https', $settings['scheme']);
+        self::assertEquals(443, $settings['port']);
+    }
+
+    public function testExplicitSchemeAndPortAreRespected(): void
+    {
+        $pusher = new Pusher('app_key', 'app_secret', 'app_id', [
+            'useTLS' => true,
+            'scheme' => 'http',
+            'port' => 8080,
+        ]);
+
+        $settings = $pusher->getSettings();
+        self::assertEquals('http', $settings['scheme']);
+        self::assertEquals(8080, $settings['port']);
+    }
+
+    public function testUseTLSFalseWithCustomPortStaysHttp(): void
+    {
+        $pusher = new Pusher('app_key', 'app_secret', 'app_id', [
+            'useTLS' => false,
+            'port' => 8443,
+        ]);
+
+        $settings = $pusher->getSettings();
+        self::assertEquals('http', $settings['scheme']);
+        self::assertEquals(8443, $settings['port']);
     }
 
     public function testSchemeIsStrippedAndIgnoredFromHostInOptions(): void

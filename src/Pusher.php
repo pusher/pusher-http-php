@@ -68,12 +68,10 @@ class Pusher implements LoggerAwareInterface, PusherInterface
         if (isset($options['useTLS'])) {
             $useTLS = $options['useTLS'] === true;
         }
-        if (
-            $useTLS &&
-            !isset($options['scheme']) &&
-            !isset($options['port'])
-        ) {
+        if ($useTLS && !isset($options['scheme'])) {
             $options['scheme'] = 'https';
+            $options['port'] = $options['port'] ?? 443;
+        } elseif (($options['scheme'] ?? null) === 'https' && !isset($options['port'])) {
             $options['port'] = 443;
         }
 
